@@ -1,0 +1,2 @@
+; Only proof/ and the theories/ mount point are part of this build.
+(dirs proof theories)

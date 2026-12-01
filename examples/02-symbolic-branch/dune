@@ -1,0 +1,2 @@
+; Build proof/, support/ (Lab3.Support), and theories/ (OSSVerify.Core).
+(dirs proof support theories)

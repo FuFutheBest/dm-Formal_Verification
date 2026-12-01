@@ -1,0 +1,42 @@
+# ---- Rocq / dune build output ----
+_build/
+*.vo
+*.vos
+*.vok
+*.glob
+.*.aux
+.lia.cache
+.nia.cache
+.check_cert.*.tmp
+
+# ---- Per-task generated files and container mount points ----
+# (These are created by scripts/check.sh and removed by scripts/clean.sh.
+#  They are anchored under examples/ so the top-level support/ and
+#  vendor/oss-verify/theories/ are NOT ignored.)
+/examples/*/generated/
+/examples/*/theories/
+/examples/*/support/
+
+# ---- Submission archive ----
+handin.zip
+
+# ---- Offline Docker image bundle (~2.3 GB, distributed via SJTU cloud drive) ----
+cdm-lab3-images-*.tar.gz
+
+# ---- Python ----
+__pycache__/
+*.pyc
+
+# ---- Editors / OS ----
+.DS_Store
+.vscode/
+.idea/
+*.swp
+*~
+\#*\#
+.#*
+
+# ---- AI assistant local config (may contain API keys) ----
+.opencode/
+opencode.json
+.env

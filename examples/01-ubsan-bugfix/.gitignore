@@ -1,0 +1,4 @@
+_build/
+theories/
+generated/
+.check_cert.*.tmp

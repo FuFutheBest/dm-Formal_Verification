@@ -1,0 +1,7 @@
+; Lab3.Support: zero-axiom shared helper library for CDM Lab 3.
+; Packages LPS entry/stack writability, single read(0, buf, N) syscall
+; transitions, exit_group closers, run_segments lifting for SymTac/StepTac,
+; and little-endian byte/word load helpers over wbytes.
+(rocq.theory
+ (name Lab3.Support)
+ (theories Stdlib stdpp Flocq ReadFile LinuxProcessSemantics OSSVerify.Core))

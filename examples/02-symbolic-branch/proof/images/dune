@@ -1,0 +1,13 @@
+; elf-snapshot (from LPS) turns each ELF file into a Rocq memory image.
+(rule
+ (targets Plain.v Plain_seg_000.hex Plain_seg_001.hex)
+ (deps (:elf ../../demo.plain))
+ (action
+  (run elf-snapshot %{elf} Plain.v --prefix Plain --module-name M
+       --namespace Task2.images)))
+(rule
+ (targets Ubsan.v Ubsan_seg_000.hex Ubsan_seg_001.hex)
+ (deps (:elf ../../demo.ubsan))
+ (action
+  (run elf-snapshot %{elf} Ubsan.v --prefix Ubsan --module-name M
+       --namespace Task2.images)))

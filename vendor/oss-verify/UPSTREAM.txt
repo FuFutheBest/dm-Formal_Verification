@@ -1,0 +1,10 @@
+upstream_repo: https://github.com/theorem-labs/oss-verify-proofs
+upstream_commit: 4da4174b41671c832434f65bed076a528b50d017
+upstream_license: MIT
+lps_repo: https://github.com/theorem-labs/rocq-linux-process-semantics
+lps_commit: c0dd863a0f8f307beca7f2ee5cb4d7686a875779
+release: 2026.11.3
+rocq_version: 9.2.0
+toolchain_image: ghcr.io/theorem-labs/oss-fuzz-theorems-toolchain@sha256:6a6b4816865c7ec61801ae0fcab6d9c81a599ffcb20616576a9c668abd8b0a7b
+checker_image: ghcr.io/theorem-labs/oss-fuzz-theorems-checker@sha256:dbe610615b7e22cf20e45ac04c0740b05ce9d1ad4211006abf546f845fc3f12f
+runner_image: ghcr.io/theorem-labs/oss-fuzz-theorems-runner@sha256:2eb5afc7b37095cbab0e290966b991cda8bdedbefe8fdb4ce44f56d0c30834c0
