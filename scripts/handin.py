@@ -34,35 +34,21 @@ REQUIRED_FILES: List[str] = [
 FIX_HEADER_REL = "examples/01-ubsan-bugfix/student_fix.h"
 
 SECRET_PATTERNS: List[Tuple[str, re.Pattern[str]]] = [
-    (
-        "possible OpenAI/DeepSeek/Anthropic API key",
-        re.compile(r"\bsk-[A-Za-z0-9_\-]{16,}"),
-    ),
+    ("possible OpenAI/DeepSeek/Anthropic API key", re.compile(r"\bsk-[A-Za-z0-9_\-]{16,}")),
     ("possible Bearer token", re.compile(r"\bBearer\s+[A-Za-z0-9._\-]{12,}")),
-    (
-        "possible apiKey / secret assignment",
-        re.compile(
-            r"(?i)\b(?:api[_-]?key|access[_-]?token|cdm-api-key|DEEPSEEK_API_KEY|ANTHROPIC_API_KEY|OPENAI_API_KEY)\b"
-        ),
-    ),
+    ("possible apiKey / secret assignment", re.compile(r"(?i)\b(?:api[_-]?key|access[_-]?token|cdm-api-key|DEEPSEEK_API_KEY|ANTHROPIC_API_KEY|OPENAI_API_KEY)\b")),
 ]
 
 INCOMPLETE_ROCQ_PATTERNS: List[Tuple[str, re.Pattern[str]]] = [
     ("Admitted.", re.compile(r"\bAdmitted\s*\.")),
     ("admit", re.compile(r"\badmit\b")),
-    (
-        "Axiom/Parameter/Conjecture",
-        re.compile(r"(?m)^\s*(?:Axiom|Axioms|Parameter|Parameters|Conjecture)\b"),
-    ),
+    ("Axiom/Parameter/Conjecture", re.compile(r"(?m)^\s*(?:Axiom|Axioms|Parameter|Parameters|Conjecture)\b")),
 ]
 
 FORBIDDEN_C_PATTERNS: List[Tuple[str, re.Pattern[str]]] = [
     ("inline assembly (asm/__asm)", re.compile(r"\b(?:__asm__|__asm|asm)\b")),
     ("ecall", re.compile(r"\becall\b")),
-    (
-        "preprocessor directive (#include/#define/#undef)",
-        re.compile(r"(?:#|%\:|\?\?=)\s*(?:include|define|undef)\b"),
-    ),
+    ("preprocessor directive (#include/#define/#undef)", re.compile(r"(?:#|%\:|\?\?=)\s*(?:include|define|undef)\b")),
     ("__builtin_trap", re.compile(r"\b__builtin_trap\b")),
     ("__builtin_unreachable", re.compile(r"\b__builtin_unreachable\b")),
     ("_start", re.compile(r"\b_start\b")),
@@ -174,9 +160,7 @@ def check_secrets(rel: str, text: str) -> List[str]:
     warnings: List[str] = []
     for label, pat in SECRET_PATTERNS:
         if pat.search(text):
-            warnings.append(
-                f"{rel}: WARNING — {label} detected. Never include API keys or tokens in submissions."
-            )
+            warnings.append(f"{rel}: WARNING — {label} detected. Never include API keys or tokens in submissions.")
     return warnings
 
 
@@ -185,9 +169,7 @@ def check_rocq_warnings(rel: str, text: str) -> List[str]:
     cleaned = strip_rocq_comments(text)
     for label, pat in INCOMPLETE_ROCQ_PATTERNS:
         if pat.search(cleaned):
-            warnings.append(
-                f"{rel}: contains '{label}' (grader will reject incomplete proofs)"
-            )
+            warnings.append(f"{rel}: contains '{label}' (grader will reject incomplete proofs)")
     if re.search(r"\bTODO\b", text):
         warnings.append(f"{rel}: still contains 'TODO'")
     warnings.extend(check_secrets(rel, text))
@@ -199,13 +181,9 @@ def check_fix_header_warnings(rel: str, text: str) -> List[str]:
     cleaned = strip_c_comments(text)
     for label, pat in FORBIDDEN_C_PATTERNS:
         if pat.search(cleaned):
-            warnings.append(
-                f"{rel}: contains forbidden construct '{label}' (grader will reject this file)"
-            )
+            warnings.append(f"{rel}: contains forbidden construct '{label}' (grader will reject this file)")
     if re.sub(r"\s+", "", cleaned) == RELEASE_FIX_HEADER_NORMALIZED:
-        warnings.append(
-            f"{rel}: appears unchanged from the release (still contains undefined behavior)"
-        )
+        warnings.append(f"{rel}: appears unchanged from the release (still contains undefined behavior)")
     warnings.extend(check_secrets(rel, text))
     return warnings
 
@@ -220,9 +198,7 @@ def main() -> int:
             print(f"ERROR: symlink is not accepted: {rel}", file=sys.stderr)
             return 1
         if not path.exists():
-            warnings.append(
-                f"{rel}: required file is missing (skipped from handin.zip)"
-            )
+            warnings.append(f"{rel}: required file is missing (skipped from handin.zip)")
             continue
         if not path.is_file():
             print(f"ERROR: expected regular file: {rel}", file=sys.stderr)
@@ -230,27 +206,19 @@ def main() -> int:
         to_pack.append((rel, path, False))
 
     if not to_pack:
-        print(
-            "ERROR: none of the submission files exist; refusing to create empty handin.zip.",
-            file=sys.stderr,
-        )
+        print("ERROR: none of the submission files exist; refusing to create empty handin.zip.", file=sys.stderr)
         return 1
 
     total_bytes = sum(p.stat().st_size for _, p, _ in to_pack)
     if total_bytes > MAX_SOURCE_BYTES:
-        print(
-            f"ERROR: total submission size ({total_bytes} bytes) exceeds 8 MiB limit.",
-            file=sys.stderr,
-        )
+        print(f"ERROR: total submission size ({total_bytes} bytes) exceeds 8 MiB limit.", file=sys.stderr)
         return 1
 
     for rel, path, is_optional in to_pack:
         try:
             text = path.read_text(encoding="utf-8")
         except UnicodeDecodeError:
-            warnings.append(
-                f"{rel}: not valid UTF-8 text (grader requires UTF-8 source)"
-            )
+            warnings.append(f"{rel}: not valid UTF-8 text (grader requires UTF-8 source)")
             continue
 
         if rel == FIX_HEADER_REL:
@@ -265,9 +233,7 @@ def main() -> int:
         for rel, path, _ in to_pack:
             archive.write(path, rel)
 
-    print(
-        f"Created {OUTPUT.name} ({OUTPUT.stat().st_size} bytes) with {len(to_pack)} file(s):"
-    )
+    print(f"Created {OUTPUT.name} ({OUTPUT.stat().st_size} bytes) with {len(to_pack)} file(s):")
     with ZipFile(OUTPUT, "r") as archive:
         for info in archive.infolist():
             print(f"  {info.filename}  ({info.file_size} bytes)")
@@ -277,9 +243,7 @@ def main() -> int:
         for w in warnings:
             print(f"  - {w}", file=sys.stderr)
 
-    print(
-        "\nBefore uploading handin.zip, run 'make grade' and confirm no API key or personal token is included."
-    )
+    print("\nBefore uploading handin.zip, run 'make grade' and confirm no API key or personal token is included.")
     return 0
 
 

@@ -12,11 +12,7 @@
  *   safe_abs(x)    = INT_MAX  if x == INT_MIN
  *                    |x|      otherwise
  */
-#define ASSERT(c)                                                              \
-  do {                                                                         \
-    if (!(c))                                                                  \
-      __builtin_trap();                                                        \
-  } while (0)
+#define ASSERT(c) do { if (!(c)) __builtin_trap(); } while (0)
 #define OPAQUE(x) __asm__ volatile("" : "+r"(x))
 
 #include "student_fix.h"
@@ -24,27 +20,16 @@
 static inline __attribute__((noreturn)) void sys_exit(long code) {
   register long a0 __asm__("a0") = code;
   register long a7 __asm__("a7") = 94;
-  __asm__ volatile("ecall" ::"r"(a0), "r"(a7));
+  __asm__ volatile("ecall" :: "r"(a0), "r"(a7));
   __builtin_unreachable();
 }
 
-#define CHECK2(f, x, y, want)                                                  \
-  do {                                                                         \
-    int a_ = (x), b_ = (y);                                                    \
-    OPAQUE(a_);                                                                \
-    OPAQUE(b_);                                                                \
-    int r_ = f(a_, b_);                                                        \
-    OPAQUE(r_);                                                                \
-    ASSERT(r_ == (want));                                                      \
-  } while (0)
-#define CHECK1(f, x, want)                                                     \
-  do {                                                                         \
-    int a_ = (x);                                                              \
-    OPAQUE(a_);                                                                \
-    int r_ = f(a_);                                                            \
-    OPAQUE(r_);                                                                \
-    ASSERT(r_ == (want));                                                      \
-  } while (0)
+#define CHECK2(f, x, y, want) do { \
+    int a_ = (x), b_ = (y); OPAQUE(a_); OPAQUE(b_); \
+    int r_ = f(a_, b_); OPAQUE(r_); ASSERT(r_ == (want)); } while (0)
+#define CHECK1(f, x, want) do { \
+    int a_ = (x); OPAQUE(a_); \
+    int r_ = f(a_); OPAQUE(r_); ASSERT(r_ == (want)); } while (0)
 
 __attribute__((noreturn)) void _start(void) {
   CHECK2(safe_div, 36, 2, 18);

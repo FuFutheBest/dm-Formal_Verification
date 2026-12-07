@@ -5,11 +5,7 @@
  * Body:         z = (x < 0) ? y : x;
  * Postcondition: ASSERT(z > 0);
  */
-#define ASSERT(c)                                                              \
-  do {                                                                         \
-    if (!(c))                                                                  \
-      __builtin_trap();                                                        \
-  } while (0)
+#define ASSERT(c) do { if (!(c)) __builtin_trap(); } while (0)
 #define OPAQUE(x) __asm__ volatile("" : "+r"(x))
 
 static inline long sys_read(long fd, void *buf, long len) {
@@ -24,7 +20,7 @@ static inline long sys_read(long fd, void *buf, long len) {
 __attribute__((noreturn)) static inline void sys_exit(long code) {
   register long a0 __asm__("a0") = code;
   register long a7 __asm__("a7") = 94; /* __NR_exit_group */
-  __asm__ volatile("ecall" ::"r"(a0), "r"(a7));
+  __asm__ volatile("ecall" :: "r"(a0), "r"(a7));
   __builtin_unreachable();
 }
 
