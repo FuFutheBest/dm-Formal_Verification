@@ -39,8 +39,11 @@ Lemma task2_hoare_z_pos :
     let z := if Z.ltb (bv_signed x) 0 then y else x in
     (0 < bv_signed z)%Z.
 Proof.
-  (* TODO 1：补全证明。提示：对 x 是否小于 0 分情况讨论。 *)
-Admitted.
+  intros x y Hy Hx. cbv zeta.
+  destruct (Z.ltb_spec0 (bv_signed x) 0) as [Hneg | Hnonneg].
+  - exact Hy.  (* x < 0 时选 y，前提给出 y > 0。 *)
+  - lia.       (* 此时选 x，由 x >= 0 且 x <> 0 得 x > 0。 *)
+Qed.
 
 (** 引理 2：[y <= 0] 时 [blez] 跳转（前置条件不成立，程序以 2 退出）。
     可以参考 Part 2 中已证明的 [task2_branch_blez_not_taken]。 *)
@@ -49,8 +52,12 @@ Lemma task2_branch_blez_taken :
     (bv_signed y <= 0)%Z ->
     negb (bv_lts (Z_to_bv 64 0) y) = true.
 Proof.
-  (* TODO 2：补全证明。提示：先把位向量比较改写为整数比较。 *)
-Admitted.
+  intros y Hy.
+  rewrite lab3_bv_lts_0.
+  apply negb_true_iff.
+  apply Z.ltb_ge.
+  exact Hy.
+Qed.
 
 (** 引理 3：UBSan 版本在计算 [buf + 4] 前检查 [buf = -4]，即无符号意义下的
     [2^64 - 4]，以防 64 位地址回绕。[s] 表示初始栈指针 [sp] 的无符号值，它位于
@@ -62,8 +69,11 @@ Lemma task2_buf_no_wrap :
     b = (s - 8)%Z ->
     b <> (2 ^ 64 - 4)%Z.
 Proof.
-  (* TODO 3：补全证明。提示：这是一个纯整数命题，先展开窗口常量。 *)
-Admitted.
+  intros s b [_ Hhi] Hb.
+  subst b.
+  unfold sp_window_hi in Hhi.
+  lia.
+Qed.
 
 (* === END TASK 2 PROOFS ===                                                 *)
 (* ========================================================================= *)
